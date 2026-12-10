@@ -1,0 +1,583 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lavoro, salari e consumi</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f5f8;
+  margin: 0;
+  color: #263445;
+}
+
+header {
+  background: #183653;
+  color: white;
+  padding: 25px;
+  text-align: center;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+.sezione {
+  background: white;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+}
+
+.filtri {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(170px,1fr));
+  gap: 12px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+select, input, button {
+  padding: 10px;
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+button {
+  background: #2366a1;
+  color: white;
+  border: none;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+button:hover {
+  background: #174875;
+}
+
+.grafico {
+  height: 350px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+th, td {
+  border-bottom: 1px solid #ddd;
+  padding: 10px;
+  text-align: left;
+}
+
+th {
+  background: #eaf0f6;
+}
+
+.tabella {
+  overflow-x: auto;
+}
+
+.info {
+  color: #666;
+  font-size: 13px;
+}
+
+#messaggio {
+  margin-top: 10px;
+  color: #2366a1;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Lavoro, salari e consumi</h1>
+  <p>50 anni di potere d'acquisto a confronto (1975-2025)</p>
+</header>
+
+<main>
+
+<section class="sezione">
+  <h2>1. Seleziona i dati</h2>
+
+  <div class="filtri">
+
+    <div>
+      <label>Paese</label>
+      <select id="paese">
+        <option value="Tutti">Tutti i Paesi</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Categoria lavorativa</label>
+      <select id="categoria">
+        <option value="Tutte">Tutte</option>
+        <option value="Operai">Operai</option>
+        <option value="Impiegati">Impiegati</option>
+        <option value="Dirigenti">Dirigenti</option>
+        <option value="Autonomi">Autonomi</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Gruppo di popolazione</label>
+      <select id="target">
+        <option value="Tutti">Tutti</option>
+        <option value="Nativi italiani">Nativi italiani</option>
+        <option value="Seconda generazione">Seconda generazione</option>
+        <option value="Prima generazione">Prima generazione</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Indicatore</label>
+      <select id="indicatore">
+        <option value="net_salary">Stipendio netto mensile</option>
+        <option value="basket">Costo della spesa</option>
+        <option value="rent">Costo degli affitti</option>
+        <option value="transport">Costo dei trasporti</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Anno iniziale</label>
+      <input type="number" id="annoInizio"
+        value="1975" min="1975" max="2025">
+    </div>
+
+    <div>
+      <label>Anno finale</label>
+      <input type="number" id="annoFine"
+        value="2025" min="1975" max="2025">
+    </div>
+
+  </div>
+
+  <button onclick="aggiorna()">Cerca e aggiorna</button>
+</section>
+
+<section class="sezione">
+  <h2>2. Grafico dei risultati</h2>
+  <p class="info">
+    Il grafico mostra i valori dell'indicatore selezionato.
+    Gli stipendi sono espressi in euro mensili.
+    I costi sono espressi in euro secondo il formato del dataset.
+  </p>
+
+  <div class="grafico">
+    <canvas id="grafico"></canvas>
+  </div>
+</section>
+
+<section class="sezione">
+  <h2>3. Tabella dei risultati</h2>
+
+  <div class="tabella">
+    <table>
+      <thead>
+        <tr>
+          <th>Anno</th>
+          <th>Paese</th>
+          <th>Categoria</th>
+          <th>Gruppo</th>
+          <th>Stipendio</th>
+          <th>Spesa</th>
+          <th>Affitto</th>
+          <th>Trasporti</th>
+        </tr>
+      </thead>
+      <tbody id="tabellaDati"></tbody>
+    </table>
+  </div>
+
+  <p id="messaggio">Carica un archivio JSON per iniziare.</p>
+</section>
+
+<section class="sezione">
+  <h2>4. Caricamento dei dati JSON</h2>
+
+  <p>
+    Seleziona un file JSON contenente le statistiche
+    raccolte da fonti ufficiali.
+  </p>
+
+  <input type="file" id="fileJSON" accept=".json">
+
+  <button onclick="caricaDati()">
+    Carica archivio
+  </button>
+
+  <button onclick="scaricaModello()">
+    Scarica modello JSON
+  </button>
+</section>
+
+<section class="sezione">
+  <h2>5. Come funziona il progetto</h2>
+
+  <p>
+    I dati possono essere raccolti da ISTAT, Eurostat e OCSE.
+    Possono essere integrati successivamente con nuovi archivi JSON.
+  </p>
+
+  <p>
+    Ogni record contiene anno, Paese, categoria lavorativa,
+    gruppo di popolazione e indicatori economici.
+  </p>
+
+  <p class="info">
+    I dati mancanti non vengono sostituiti con valori inventati.
+    Le differenze tra valute, inflazione e potere d'acquisto
+    devono essere considerate prima dei confronti internazionali.
+  </p>
+</section>
+
+</main>
+
+<script>
+
+// Archivio inizialmente vuoto
+let dati = [];
+let grafico = null;
+
+
+function caricaDati() {
+
+  const file = document.getElementById("fileJSON").files[0];
+
+  if (!file) {
+    alert("Seleziona prima un file JSON.");
+    return;
+  }
+
+  const lettore = new FileReader();
+
+  lettore.onload = function(e) {
+
+    try {
+
+      const archivio = JSON.parse(e.target.result);
+
+      if (!Array.isArray(archivio.data)) {
+        throw new Error("Formato JSON non valido.");
+      }
+
+      const campi = [
+        "year", "country", "target", "category",
+        "net_salary", "basket", "rent", "transport"
+      ];
+
+      for (const riga of archivio.data) {
+
+        if (!campi.every(campo =>
+          Object.prototype.hasOwnProperty.call(riga, campo)
+        )) {
+          throw new Error("Mancano alcuni campi obbligatori.");
+        }
+
+        if (
+          !Number.isInteger(riga.year) ||
+          riga.year < 1975 ||
+          riga.year > 2025
+        ) {
+          throw new Error("Anno non valido.");
+        }
+
+        if (
+          !riga.country ||
+          !riga.target ||
+          !riga.category
+        ) {
+          throw new Error("Alcuni dati descrittivi sono mancanti.");
+        }
+
+        for (const campo of [
+          "net_salary", "basket", "rent", "transport"
+        ]) {
+          if (
+            riga[campo] !== null &&
+            (typeof riga[campo] !== "number" ||
+             !Number.isFinite(riga[campo]))
+          ) {
+            throw new Error("Valore numerico non valido.");
+          }
+        }
+      }
+
+      dati = archivio.data;
+
+      aggiornaPaesi();
+      aggiorna();
+
+      document.getElementById("messaggio").innerText =
+        "Archivio caricato: " + dati.length + " record.";
+
+    } catch (errore) {
+
+      alert("Errore nel JSON: " + errore.message);
+
+    }
+
+  };
+
+  lettore.readAsText(file);
+
+}
+
+
+function aggiornaPaesi() {
+
+  const selezione = document.getElementById("paese");
+
+  const precedente = selezione.value;
+
+  selezione.innerHTML =
+    '<option value="Tutti">Tutti i Paesi</option>';
+
+  const paesi = [...new Set(dati.map(r => r.country))];
+
+  paesi.forEach(paese => {
+
+    const opzione = document.createElement("option");
+
+    opzione.value = paese;
+    opzione.textContent = paese;
+
+    selezione.appendChild(opzione);
+
+  });
+
+  if (paesi.includes(precedente)) {
+    selezione.value = precedente;
+  }
+
+}
+
+
+function filtraDati() {
+
+  const paese = document.getElementById("paese").value;
+  const categoria = document.getElementById("categoria").value;
+  const target = document.getElementById("target").value;
+
+  const inizio = Number(document.getElementById("annoInizio").value);
+  const fine = Number(document.getElementById("annoFine").value);
+
+  if (inizio > fine) {
+    alert("L'anno iniziale deve precedere quello finale.");
+    return [];
+  }
+
+  return dati.filter(riga => {
+
+    return (
+      (paese === "Tutti" || riga.country === paese) &&
+      (categoria === "Tutte" || riga.category === categoria) &&
+      (target === "Tutti" || riga.target === target) &&
+      riga.year >= inizio &&
+      riga.year <= fine
+    );
+
+  });
+
+}
+
+
+// 4. Aggiorna tutto
+function aggiorna() {
+
+  const risultati = filtraDati();
+
+  mostraTabella(risultati);
+  creaGrafico(risultati);
+
+}
+
+
+function creaGrafico(risultati) {
+
+  const indicatore =
+    document.getElementById("indicatore").value;
+
+  const nomi = {
+    net_salary: "Stipendio netto mensile (€)",
+    basket: "Costo della spesa (€)",
+    rent: "Costo degli affitti (€)",
+    transport: "Costo dei trasporti (€)"
+  };
+
+  const paesi = [...new Set(
+    risultati.map(r => r.country)
+  )];
+
+  const colori = [
+    "#2366a1",
+    "#e58a32",
+    "#26966c",
+    "#9b69b9",
+    "#c94e5b",
+    "#777777"
+  ];
+
+  const serie = paesi.map((paese, indice) => {
+
+    const righe = risultati
+      .filter(r => r.country === paese)
+      .sort((a,b) => a.year - b.year);
+
+    return {
+      label: paese,
+      data: righe
+        .filter(r => r[indicatore] !== null)
+        .map(r => ({
+          x: r.year,
+          y: r[indicatore]
+        })),
+      borderColor: colori[indice % colori.length],
+      backgroundColor: colori[indice % colori.length],
+      tension: 0.25
+    };
+
+  });
+
+  if (grafico) {
+    grafico.destroy();
+  }
+
+  grafico = new Chart(
+    document.getElementById("grafico"),
+    {
+      type: "line",
+      data: {
+        datasets: serie
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            type: "linear",
+            title: {
+              display: true,
+              text: "Anno"
+            }
+          },
+          y: {
+            title: {
+              display: true,
+              text: nomi[indicatore]
+            }
+          }
+        }
+      }
+    }
+  );
+
+}
+
+
+function mostraTabella(risultati) {
+
+  const corpo = document.getElementById("tabellaDati");
+
+  corpo.innerHTML = "";
+
+  risultati.sort((a,b) => a.year - b.year);
+
+  risultati.forEach(riga => {
+
+    const tr = document.createElement("tr");
+
+    const valori = [
+      riga.year,
+      riga.country,
+      riga.category,
+      riga.target,
+      riga.net_salary,
+      riga.basket,
+      riga.rent,
+      riga.transport
+    ];
+
+    valori.forEach(valore => {
+
+      const td = document.createElement("td");
+
+      td.textContent =
+        valore === null ? "N/D" : valore;
+
+      tr.appendChild(td);
+
+    });
+
+    corpo.appendChild(tr);
+
+  });
+
+  document.getElementById("messaggio").innerText =
+    "Record trovati: " + risultati.length;
+
+}
+
+
+function scaricaModello() {
+
+  const modello = {
+
+    descrizione: "Archivio salari e consumi",
+
+    unita_monetaria: "EUR",
+
+    data: [
+      {
+        year: 2020,
+        country: "Italia",
+        category: "Operai",
+        target: "Nativi italiani",
+        net_salary: null,
+        basket: null,
+        rent: null,
+        transport: null,
+        source: "Inserire la fonte ufficiale"
+      }
+    ]
+
+  };
+
+  const file = new Blob(
+    [JSON.stringify(modello, null, 2)],
+    { type: "application/json" }
+  );
+
+  const link = document.createElement("a");
+
+  link.href = URL.createObjectURL(file);
+  link.download = "modello_dati.json";
+  link.click();
+
+  URL.revokeObjectURL(link.href);
+
+}
+
+</script>
+
+</body>
+</html>
