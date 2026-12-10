@@ -1,0 +1,676 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Osservatorio Economia e Società</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --primary:#1685ff;
+  --dark:#080d18;
+  --bg:#0b1220;
+  --border:#1e3555;
+  --muted:#91a4c0;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:#e5efff;
+}
+
+header {
+  background:linear-gradient(135deg,#050914,#102b50,#0755a5);
+  color:white;
+  padding:35px 5%;
+  border-bottom:2px solid #1685ff;
+}
+
+header h1 {
+  margin:0 0 8px;
+  letter-spacing:2px;
+}
+
+header p {
+  margin:0;
+  color:#b5d5ff;
+}
+
+.container {
+  max-width:1400px;
+  margin:auto;
+  padding:25px;
+}
+
+.demo-warning {
+  background:#17263d;
+  border:1px solid #315b91;
+  color:#8fc5ff;
+  padding:12px;
+  border-radius:8px;
+  margin-bottom:20px;
+  font-size:13px;
+}
+
+.panel {
+  background:#101c30;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:20px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.25);
+}
+
+.panel h2 {
+  margin-top:0;
+  font-size:19px;
+  color:#55aaff;
+}
+
+.filters {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:15px;
+}
+
+label {
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:7px;
+  color:#b5c9e8;
+}
+
+select,input {
+  width:100%;
+  padding:11px;
+  border:1px solid #29466c;
+  border-radius:6px;
+  background:#0b1527;
+  color:white;
+}
+
+select:focus,input:focus {
+  outline:none;
+  border-color:#1685ff;
+  box-shadow:0 0 5px #1685ff;
+}
+
+button {
+  background:#0879ed;
+  color:white;
+  border:none;
+  border-radius:6px;
+  padding:11px 16px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.2s;
+}
+
+button:hover {
+  background:#35a0ff;
+  transform:translateY(-2px);
+}
+
+.secondary {
+  background:#344967;
+}
+
+.green {
+  background:#0879ed;
+}
+
+.orange {
+  background:#174c85;
+}
+
+.actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+
+.kpis {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.kpi {
+  background:#101c30;
+  border:1px solid #1e3555;
+  border-left:4px solid #1685ff;
+  border-radius:10px;
+  padding:20px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+.kpi small {
+  color:#91a4c0;
+}
+
+.kpi strong {
+  display:block;
+  font-size:25px;
+  margin-top:10px;
+  color:#55aaff;
+}
+
+.chart-container {
+  position:relative;
+  height:360px;
+}
+
+.table-wrap {
+  overflow-x:auto;
+}
+
+table {
+  border-collapse:collapse;
+  width:100%;
+  font-size:13px;
+}
+
+th,td {
+  border-bottom:1px solid #243b5a;
+  padding:12px;
+  text-align:left;
+  white-space:nowrap;
+}
+
+th {
+  background:#142b49;
+  color:#55aaff;
+}
+
+td {
+  color:#d5e4fa;
+}
+
+tr:hover td {
+  background:#172b46;
+}
+
+footer {
+  text-align:center;
+  color:#7186a5;
+  padding:25px;
+  font-size:12px;
+  background:#080d18;
+  border-top:1px solid #1e3555;
+}
+
+#message {
+  margin-top:12px;
+  font-size:13px;
+  color:#55aaff;
+}
+
+@media(max-width:600px) {
+  .container {
+    padding:12px;
+  }
+
+  header {
+    padding:20px;
+  }
+
+  .chart-container {
+    height:280px;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>ECONOMIA E SOCIETÀ</h1>
+<p>Osservatorio delle trasformazioni economiche e sociali degli ultimi 50 anni</p>
+</header>
+
+<main class="container">
+
+<div class="demo-warning">
+<strong>Attenzione:</strong> i dati dimostrativi sono sintetici e non rappresentano statistiche ufficiali.
+</div>
+
+<section class="panel">
+<h2>Parametri di ricerca</h2>
+<div class="filters">
+<div>
+<label for="country">Paese</label>
+<select id="country">
+<option value="ALL">Tutti i Paesi</option>
+<option value="IT">Italia</option>
+<option value="FR">Francia</option>
+<option value="DE">Germania</option>
+<option value="ES">Spagna</option>
+<option value="NL">Paesi Bassi</option>
+<option value="PT">Portogallo</option>
+</select>
+</div>
+<div>
+<label for="indicator">Indicatore</label>
+<select id="indicator">
+<option value="salary">Salario reale</option>
+<option value="food">Costo alimentari</option>
+<option value="rent">Costo affitti</option>
+<option value="energy">Costo energia</option>
+</select>
+</div>
+<div>
+<label for="category">Categoria lavorativa</label>
+<select id="category">
+<option value="all">Tutte</option>
+<option value="operai">Operai</option>
+<option value="impiegati">Impiegati</option>
+<option value="quadri">Quadri</option>
+<option value="dirigenti">Dirigenti</option>
+</select>
+</div>
+<div>
+<label for="target">Target demografico</label>
+<select id="target">
+<option value="all">Tutti</option>
+<option value="nativi">Nativi</option>
+<option value="seconda_generazione">Seconda generazione</option>
+<option value="prima_generazione">Prima generazione</option>
+</select>
+</div>
+<div>
+<label for="age">Fascia d'età</label>
+<select id="age">
+<option value="all">Tutte</option>
+<option value="under18">Under 18</option>
+<option value="18-29">18-29</option>
+<option value="30-44">30-44</option>
+<option value="45-64">45-64</option>
+<option value="over65">Over 65</option>
+</select>
+</div>
+<div>
+<label for="yearFrom">Anno iniziale</label>
+<select id="yearFrom">
+<option>1975</option>
+<option>1980</option>
+<option>1990</option>
+<option selected>2000</option>
+<option>2010</option>
+<option>2020</option>
+</select>
+</div>
+<div>
+<label for="yearTo">Anno finale</label>
+<select id="yearTo">
+<option>2000</option>
+<option>2010</option>
+<option>2020</option>
+<option selected>2025</option>
+</select>
+</div>
+</div>
+<div class="actions">
+<button onclick="render()">Applica filtri</button>
+<button class="secondary" onclick="resetFilters()">Reset</button>
+</div>
+</section>
+
+<div class="kpis">
+<div class="kpi"><small>Osservazioni trovate</small><strong id="total">0</strong></div>
+<div class="kpi"><small>Valore medio</small><strong id="average">—</strong></div>
+<div class="kpi"><small>Valore minimo</small><strong id="minimum">—</strong></div>
+<div class="kpi"><small>Valore massimo</small><strong id="maximum">—</strong></div>
+</div>
+
+<section class="panel">
+<h2>Andamento storico</h2>
+<div class="chart-container">
+<canvas id="chart"></canvas>
+</div>
+</section>
+
+<section class="panel">
+<h2>Archivio statistico</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Paese</th>
+<th>Anno</th>
+<th>Indicatore</th>
+<th>Categoria</th>
+<th>Target</th>
+<th>Età</th>
+<th>Valore</th>
+<th>Unità</th>
+<th>Fonte</th>
+<th>Stato</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+<tr><td colspan="10">Nessun dato caricato.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="panel">
+<h2>Gestione dataset JSON</h2>
+<p>Importa un archivio JSON oppure esporta i dati attualmente caricati.</p>
+<label for="jsonFile">Carica file JSON</label>
+<input type="file" id="jsonFile" accept=".json,application/json">
+<div class="actions">
+<button class="green" onclick="exportJSON()">Esporta JSON</button>
+<button class="secondary" onclick="loadDemo()">Carica dati dimostrativi</button>
+<button class="orange" onclick="clearData()">Svuota archivio</button>
+</div>
+<div id="message"></div>
+</section>
+
+</main>
+
+<footer>
+Osservatorio Economia e Società · Prototipo applicativo
+</footer>
+
+<script>
+const countries={
+IT:"Italia",
+FR:"Francia",
+DE:"Germania",
+ES:"Spagna",
+NL:"Paesi Bassi",
+PT:"Portogallo"
+};
+
+const indicators={
+salary:"Salario reale",
+food:"Costo alimentari",
+rent:"Costo affitti",
+energy:"Costo energia"
+};
+
+let dataset=[];
+let chart=null;
+
+function loadDemo(){
+dataset=[];
+const years=[1975,1980,1990,2000,2010,2020,2025];
+const categories=["operai","impiegati","quadri","dirigenti"];
+const targets=["nativi","prima_generazione","seconda_generazione"];
+const demoCountries=["IT","FR","DE","ES"];
+const bases={salary:100,food:100,rent:100,energy:100};
+
+demoCountries.forEach((country,ci)=>{
+years.forEach((year,yi)=>{
+Object.keys(indicators).forEach((indicator,ii)=>{
+categories.forEach((category,ki)=>{
+targets.forEach((target,ti)=>{
+dataset.push({
+country,
+year,
+indicator,
+category,
+target,
+age_group:"all",
+value:Number((bases[indicator]+yi*(ii===0?2:12)+ci*3+ki*2+ti).toFixed(2)),
+unit:"indice (base 1975=100)",
+source:"DEMO - dati fittizi",
+source_url:"",
+status:"demo"
+});
+});
+});
+});
+});
+});
+
+showMessage("Dati dimostrativi caricati. Non sono dati reali.");
+render();
+}
+
+function getFilteredData(){
+const country=document.getElementById("country").value;
+const indicator=document.getElementById("indicator").value;
+const category=document.getElementById("category").value;
+const target=document.getElementById("target").value;
+const age=document.getElementById("age").value;
+const from=Number(document.getElementById("yearFrom").value);
+const to=Number(document.getElementById("yearTo").value);
+
+if(from>to){
+showMessage("L'anno iniziale deve precedere quello finale.");
+return [];
+}
+
+return dataset.filter(d=>
+(country==="ALL"||d.country===country)&&
+d.indicator===indicator&&
+(category==="all"||d.category===category)&&
+(target==="all"||d.target===target)&&
+(age==="all"||d.age_group===age)&&
+Number(d.year)>=from&&
+Number(d.year)<=to
+);
+}
+
+function render(){
+const data=getFilteredData();
+renderKPI(data);
+renderTable(data);
+renderChart(data);
+}
+
+function renderKPI(data){
+document.getElementById("total").textContent=data.length;
+
+if(!data.length){
+["average","minimum","maximum"].forEach(id=>{
+document.getElementById(id).textContent="—";
+});
+return;
+}
+
+const values=data.map(d=>Number(d.value));
+const average=values.reduce((a,b)=>a+b,0)/values.length;
+
+document.getElementById("average").textContent=average.toFixed(2);
+document.getElementById("minimum").textContent=Math.min(...values).toFixed(2);
+document.getElementById("maximum").textContent=Math.max(...values).toFixed(2);
+}
+
+function renderTable(data){
+const tbody=document.getElementById("tableBody");
+tbody.innerHTML="";
+
+if(!data.length){
+tbody.innerHTML='<tr><td colspan="10">Nessun dato disponibile.</td></tr>';
+return;
+}
+
+data.sort((a,b)=>a.year-b.year);
+
+data.forEach(d=>{
+const tr=document.createElement("tr");
+const values=[
+countries[d.country]||d.country,
+d.year,
+indicators[d.indicator]||d.indicator,
+d.category,
+d.target,
+d.age_group,
+d.value,
+d.unit,
+d.source,
+d.status
+];
+
+values.forEach(value=>{
+const td=document.createElement("td");
+td.textContent=value??"—";
+tr.appendChild(td);
+});
+
+tbody.appendChild(tr);
+});
+}
+
+function renderChart(data){
+const ctx=document.getElementById("chart");
+
+if(chart) chart.destroy();
+
+const selectedCountry=document.getElementById("country").value;
+const countryGroups=selectedCountry==="ALL"
+?[...new Set(data.map(d=>d.country))]
+:[selectedCountry];
+
+const years=[...new Set(data.map(d=>Number(d.year)))].sort((a,b)=>a-b);
+
+const datasets=countryGroups.map((country,index)=>{
+const colors=["#1685ff","#36b7ff","#16835d","#9b59b6","#d64d4d","#64748b"];
+
+const values=years.map(year=>{
+const records=data.filter(d=>d.country===country&&Number(d.year)===year);
+if(!records.length)return null;
+return records.reduce((sum,d)=>sum+Number(d.value),0)/records.length;
+});
+
+return{
+label:countries[country]||country,
+data:values,
+borderColor:colors[index%colors.length],
+backgroundColor:colors[index%colors.length],
+tension:0.3,
+spanGaps:false
+};
+});
+
+chart=new Chart(ctx,{
+type:"line",
+data:{labels:years,datasets},
+options:{
+responsive:true,
+maintainAspectRatio:false,
+plugins:{
+legend:{
+position:"bottom",
+labels:{
+color:"#d5e4fa"
+}
+}
+},
+scales:{
+x:{
+title:{display:true,text:"Anno",color:"#91a4c0"},
+ticks:{color:"#91a4c0"},
+grid:{color:"#243b5a"}
+},
+y:{
+title:{display:true,text:"Valore dell'indicatore",color:"#91a4c0"},
+ticks:{color:"#91a4c0"},
+grid:{color:"#243b5a"}
+}
+}
+}
+});
+}
+
+document.getElementById("jsonFile").addEventListener("change",function(event){
+const file=event.target.files[0];
+if(!file)return;
+
+const reader=new FileReader();
+
+reader.onload=function(e){
+try{
+const parsed=JSON.parse(e.target.result);
+const records=Array.isArray(parsed)?parsed:parsed.data;
+
+if(!Array.isArray(records)){
+throw new Error("Il JSON deve contenere un array di record.");
+}
+
+const required=["country","year","indicator","value","source"];
+
+records.forEach((record,index)=>{
+required.forEach(field=>{
+if(record[field]===undefined||record[field]===null){
+throw new Error("Campo "+field+" mancante nel record "+(index+1));
+}
+});
+
+if(!Number.isFinite(Number(record.year))||!Number.isFinite(Number(record.value))){
+throw new Error("Anno o valore non numerico.");
+}
+});
+
+dataset=records;
+showMessage("Importazione completata: "+dataset.length+" osservazioni.");
+render();
+
+}catch(error){
+showMessage("Errore JSON: "+error.message);
+}
+};
+
+reader.readAsText(file);
+});
+
+function exportJSON(){
+const content=JSON.stringify({
+dataset_name:"Osservatorio Economia e Società",
+export_date:new Date().toISOString(),
+record_count:dataset.length,
+data:dataset
+},null,2);
+
+const blob=new Blob([content],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="osservatorio_dataset.json";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function resetFilters(){
+document.getElementById("country").value="ALL";
+document.getElementById("indicator").value="salary";
+document.getElementById("category").value="all";
+document.getElementById("target").value="all";
+document.getElementById("age").value="all";
+document.getElementById("yearFrom").value="2000";
+document.getElementById("yearTo").value="2025";
+render();
+}
+
+function clearData(){
+dataset=[];
+if(chart){
+chart.destroy();
+chart=null;
+}
+render();
+showMessage("Archivio svuotato.");
+}
+
+function showMessage(message){
+document.getElementById("message").textContent=message;
+}
+
+render();
+</script>
+
+</body>
+</html>
